@@ -1,0 +1,398 @@
+﻿{
+  "name": "gravity project1 mail automation",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "yPa9cEVcYjviOwbxiX9I0"
+  },
+  "author": "SANKETH RAYKAR",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-gmail",
+    "@activepieces/piece-pdf",
+    "@activepieces/piece-ai",
+    "@activepieces/piece-json",
+    "@activepieces/piece-google-sheets"
+  ],
+  "flows": [
+    {
+      "displayName": "gravity project1 mail automation",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "New Email",
+        "nextAction": {
+          "name": "step_8",
+          "skip": false,
+          "type": "PIECE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "file": "{{trigger['output']['message']['attachments'][0]['data']}}"
+            },
+            "pieceName": "@activepieces/piece-pdf",
+            "actionName": "extractText",
+            "sampleData": {},
+            "pieceVersion": "0.5.5",
+            "propertySettings": {
+              "file": {
+                "type": "MANUAL"
+              }
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": true
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_7",
+            "skip": false,
+            "type": "PIECE",
+            "valid": true,
+            "settings": {
+              "input": {
+                "model": "openai/gpt-5.6-luna",
+                "prompt": "You are an AI that extracts invoice data. Look at the following email subject and body.\nEmail Subject:{{trigger['output']['message']['subject']}}Email Body:  {{trigger['output']['message']['text']}}\nAttachment Text:{{step_8['output']}}\nFirst, decide if this email is an actual invoice or receipt.\nIf it is NOT an invoice (e.g. it is spam or a newsletter), reply with exactly one word: SKIP.\nIf it IS an invoice, extract the data and reply strictly with this exact JSON format and nothing else: {\"vendor\": \"Company Name\", \"amount\": \"$100.00\", \"date\": \"YYYY-MM-DD\"}",
+                "provider": "activepieces",
+                "webSearch": false,
+                "creativity": 100,
+                "maxOutputTokens": 2000,
+                "webSearchOptions": {}
+              },
+              "pieceName": "@activepieces/piece-ai",
+              "actionName": "askAi",
+              "sampleData": {},
+              "pieceVersion": "0.4.4",
+              "propertySettings": {
+                "model": {
+                  "type": "MANUAL"
+                },
+                "prompt": {
+                  "type": "MANUAL"
+                },
+                "provider": {
+                  "type": "MANUAL"
+                },
+                "webSearch": {
+                  "type": "MANUAL"
+                },
+                "creativity": {
+                  "type": "MANUAL"
+                },
+                "conversationKey": {
+                  "type": "MANUAL"
+                },
+                "maxOutputTokens": {
+                  "type": "MANUAL"
+                },
+                "webSearchOptions": {
+                  "type": "MANUAL",
+                  "schema": {}
+                }
+              },
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_2",
+              "skip": false,
+              "type": "ROUTER",
+              "valid": true,
+              "children": [
+                {
+                  "name": "step_4",
+                  "skip": false,
+                  "type": "PIECE",
+                  "valid": true,
+                  "settings": {
+                    "input": {
+                      "text": "{{step_7['output']}}"
+                    },
+                    "pieceName": "@activepieces/piece-json",
+                    "actionName": "convert_text_to_json",
+                    "sampleData": {},
+                    "pieceVersion": "0.1.9",
+                    "propertySettings": {
+                      "text": {
+                        "type": "MANUAL"
+                      }
+                    },
+                    "errorHandlingOptions": {
+                      "retryOnFailure": {
+                        "value": false
+                      },
+                      "continueOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_3",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "settings": {
+                      "input": {
+                        "auth": "{{connections['REziji7uS6SDu84HIpZHV']}}",
+                        "sheetId": 0,
+                        "headerRow": 1,
+                        "matchCase": false,
+                        "columnName": "A",
+                        "searchValue": "{{step_4['output']['vendor']}}",
+                        "numberOfRows": 1,
+                        "spreadsheetId": "1vK-uRi0Nnqm0p8TXTbgxZXbKa4A0_NJVeGKNhruC-04",
+                        "useHeaderNames": false,
+                        "includeTeamDrives": false
+                      },
+                      "pieceName": "@activepieces/piece-google-sheets",
+                      "actionName": "find_rows",
+                      "sampleData": {},
+                      "pieceVersion": "0.16.3",
+                      "propertySettings": {
+                        "sheetId": {
+                          "type": "MANUAL"
+                        },
+                        "headerRow": {
+                          "type": "MANUAL"
+                        },
+                        "matchCase": {
+                          "type": "MANUAL"
+                        },
+                        "columnName": {
+                          "type": "MANUAL"
+                        },
+                        "searchValue": {
+                          "type": "MANUAL"
+                        },
+                        "startingRow": {
+                          "type": "MANUAL"
+                        },
+                        "numberOfRows": {
+                          "type": "MANUAL"
+                        },
+                        "spreadsheetId": {
+                          "type": "MANUAL"
+                        },
+                        "useHeaderNames": {
+                          "type": "MANUAL"
+                        },
+                        "includeTeamDrives": {
+                          "type": "MANUAL"
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_5",
+                      "skip": false,
+                      "type": "ROUTER",
+                      "valid": true,
+                      "children": [
+                        {
+                          "name": "step_6",
+                          "skip": false,
+                          "type": "PIECE",
+                          "valid": true,
+                          "settings": {
+                            "input": {
+                              "auth": "{{connections['REziji7uS6SDu84HIpZHV']}}",
+                              "values": {
+                                "A": "{{step_4['output']['vendor']}}",
+                                "B": "{{step_4['output']['amount']}}",
+                                "C": "{{step_4['output']['date']}}"
+                              },
+                              "sheetId": 0,
+                              "as_string": false,
+                              "spreadsheetId": "1vK-uRi0Nnqm0p8TXTbgxZXbKa4A0_NJVeGKNhruC-04",
+                              "first_row_headers": true,
+                              "includeTeamDrives": false
+                            },
+                            "pieceName": "@activepieces/piece-google-sheets",
+                            "actionName": "insert_row",
+                            "sampleData": {},
+                            "pieceVersion": "0.16.3",
+                            "propertySettings": {
+                              "values": {
+                                "type": "MANUAL",
+                                "schema": {
+                                  "A": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "Vendor Name",
+                                    "defaultValue": ""
+                                  },
+                                  "B": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "Amount",
+                                    "defaultValue": ""
+                                  },
+                                  "C": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "Due Date",
+                                    "defaultValue": ""
+                                  },
+                                  "D": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "Status",
+                                    "defaultValue": ""
+                                  }
+                                }
+                              },
+                              "sheetId": {
+                                "type": "MANUAL"
+                              },
+                              "as_string": {
+                                "type": "MANUAL"
+                              },
+                              "spreadsheetId": {
+                                "type": "MANUAL"
+                              },
+                              "first_row_headers": {
+                                "type": "MANUAL"
+                              },
+                              "includeTeamDrives": {
+                                "type": "MANUAL"
+                              }
+                            },
+                            "errorHandlingOptions": {
+                              "retryOnFailure": {
+                                "value": false
+                              },
+                              "continueOnFailure": {
+                                "value": false
+                              }
+                            }
+                          },
+                          "displayName": "Add Row",
+                          "lastUpdatedDate": "2026-07-18T20:11:22.601Z"
+                        },
+                        null
+                      ],
+                      "settings": {
+                        "branches": [
+                          {
+                            "branchName": "Branch 1",
+                            "branchType": "CONDITION",
+                            "conditions": [
+                              [
+                                {
+                                  "operator": "LIST_IS_EMPTY",
+                                  "firstValue": "{{step_3['output']}}"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "branchName": "Otherwise",
+                            "branchType": "FALLBACK"
+                          }
+                        ],
+                        "sampleData": {},
+                        "executionType": "EXECUTE_FIRST_MATCH"
+                      },
+                      "displayName": "Router",
+                      "lastUpdatedDate": "2026-07-18T20:04:58.722Z"
+                    },
+                    "displayName": "Find Rows",
+                    "lastUpdatedDate": "2026-07-18T19:52:18.555Z"
+                  },
+                  "displayName": "Convert Text to Json",
+                  "lastUpdatedDate": "2026-07-18T20:35:12.561Z"
+                },
+                null
+              ],
+              "settings": {
+                "branches": [
+                  {
+                    "branchName": "Branch 1",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "TEXT_EXACTLY_MATCHES",
+                          "firstValue": "{{step_1['output'][0]['Content']}}",
+                          "secondValue": "SKIP",
+                          "caseSensitive": false
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ],
+                "sampleData": {},
+                "executionType": "EXECUTE_FIRST_MATCH"
+              },
+              "displayName": "Router",
+              "lastUpdatedDate": "2026-07-18T20:19:14.937Z"
+            },
+            "displayName": "Ask AI",
+            "lastUpdatedDate": "2026-07-18T21:16:48.271Z"
+          },
+          "displayName": "Extract Text",
+          "lastUpdatedDate": "2026-07-18T21:07:25.145Z"
+        },
+        "lastUpdatedDate": "2026-07-18T19:32:55.049Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "sampleData": {},
+          "propertySettings": {
+            "to": {
+              "type": "MANUAL"
+            },
+            "from": {
+              "type": "MANUAL"
+            },
+            "label": {
+              "type": "MANUAL"
+            },
+            "subject": {
+              "type": "MANUAL"
+            },
+            "category": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.12.7",
+          "triggerName": "gmail_new_email_received",
+          "input": {
+            "auth": "{{connections['FJZLYUPHon1c0755Gewoc']}}",
+            "label": null,
+            "subject": "Invoice",
+            "category": null
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "22",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}
